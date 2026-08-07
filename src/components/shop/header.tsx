@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useSession, signOut } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
+import { ThemeToggle } from "@/components/ui/theme-toggle";
 
 export function Header() {
   const { data: session, isPending } = useSession();
@@ -18,6 +19,7 @@ export function Header() {
 
         {/* 导航链接 */}
         <nav className="flex items-center gap-4">
+          <ThemeToggle />
           {isPending ? (
             <span className="text-sm text-zinc-400">加载中...</span>
           ) : isLoggedIn ? (
