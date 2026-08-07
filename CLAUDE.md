@@ -24,6 +24,23 @@
 - **UI 文案用中文**：按钮、标签、提示、错误信息等面向用户的文字一律简体中文
 - **代码注释用中文**：函数说明、业务逻辑注解使用中文；变量名、函数名、API 路由保持英文
 
+## 工作流程铁律（血的教训）
+
+**先验证再写代码，绝不一口气写完再调试。**
+
+集成新库（如 Better Auth）时的强制流程：
+
+1. **最小可用原型**：先写一个最小配置文件 + curl 验证端点可用，确认 API 签名正确
+2. **逐个增量**：每加一个新文件/组件，立刻验证它能跑，再写下一个
+3. **禁止批量**：绝不同时创建 8 个文件再回头调试——踩坑循环一次就够了
+
+具体做法：
+- 引入第三方库 → 先用 curl/浏览器验证 API 端点存在且返回正确
+- 写 Server Action → 先用 curl 调用验证返回格式 → 再写调用它的 Client Component
+- 写页面 → 先确认数据流（route → action → DB）每条链路独立能跑 → 再组装
+
+**Why:** 第 3 步（Better Auth）踩了 6 个坑，根因全是"先写代码再验证"：API 签名不对、密码存储位置猜错、哈希算法不兼容。每次修复都要重启 dev server 等编译，循环七八次。如果先花 5 分钟用 curl 验证最小配置可用，这些坑一个都不会踩。
+
 ## 环境
 
 - Node.js 22 LTS（`.nvmrc`；Next.js 16 要求 ≥ 20）
@@ -76,7 +93,7 @@ src/
 
 | Model | 关键字段 |
 |---|---|
-| User | id(CUID), name, email(unique), password(hashed), role(USER\|ADMIN) |
+| User | id(CUID), name, email(unique), username(unique), displayUsername, password(可空), role(USER\|ADMIN) |
 | Category | id, name(unique), slug(unique), sort |
 | Product | id, name, priceInCents(Int), stock, imageUrl, categoryId(FK), isOnSale |
 | CartItem | id, userId(FK), productId(FK), quantity, @@unique([userId, productId]) |

@@ -1,5 +1,5 @@
 import { PrismaClient } from "@prisma/client";
-import bcrypt from "bcryptjs";
+import { hashPassword } from "better-auth/crypto";
 
 const prisma = new PrismaClient();
 
@@ -17,13 +17,15 @@ async function main() {
   await prisma.user.deleteMany();
 
   // ========== 用户 ==========
-  const password = await bcrypt.hash("123456", 10);
+  // 使用 Better Auth 的 scrypt 哈希（匹配 password.verify 格式）
+  const passwordHash = await hashPassword("12345678");
 
   const admin = await prisma.user.create({
     data: {
       name: "管理员",
       email: "admin@minimall.com",
-      password,
+      username: "admin@minimall.com",
+      displayUsername: "管理员",
       role: "ADMIN",
       emailVerified: true,
     },
@@ -33,10 +35,29 @@ async function main() {
     data: {
       name: "测试用户",
       email: "test@minimall.com",
-      password,
+      username: "test@minimall.com",
+      displayUsername: "测试用户",
       role: "USER",
       emailVerified: true,
     },
+  });
+
+  // Better Auth 将密码哈希存在 Account 表（providerId = "credential"）
+  await prisma.account.createMany({
+    data: [
+      {
+        accountId: admin.id,
+        providerId: "credential",
+        userId: admin.id,
+        password: passwordHash,
+      },
+      {
+        accountId: testUser.id,
+        providerId: "credential",
+        userId: testUser.id,
+        password: passwordHash,
+      },
+    ],
   });
 
   console.log(`✅ 用户: ${admin.email}(管理员), ${testUser.email}(普通用户)`);
@@ -76,8 +97,8 @@ async function main() {
   console.log(`✅ 商品: ${productData.length} 个商品已创建`);
 
   console.log(`\n🎉 种子数据填充完成！`);
-  console.log(`   管理员: admin@minimall.com / 123456`);
-  console.log(`   测试用户: test@minimall.com / 123456`);
+  console.log(`   管理员: admin@minimall.com / 12345678`);
+  console.log(`   测试用户: test@minimall.com / 12345678`);
 }
 
 main()

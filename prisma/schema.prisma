@@ -17,9 +17,11 @@ model User {
   id            String    @id @default(cuid())
   name          String
   email         String    @unique
+  username        String    @unique // Better Auth username 插件必需
+  displayUsername String    // Better Auth username 插件必需
   emailVerified Boolean   @default(false)
   image         String?
-  password      String    // bcryptjs 哈希，Credentials Provider 用
+  password      String?   // 已废弃：Better Auth 用 scrypt 哈希存在 Account 表，此字段保留兼容
   role          String    @default("USER") // USER | ADMIN
   createdAt     DateTime  @default(now())
   updatedAt     DateTime  @updatedAt
