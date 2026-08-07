@@ -1,6 +1,7 @@
 import { betterAuth } from "better-auth";
 import { prismaAdapter } from "better-auth/adapters/prisma";
 import { username } from "better-auth/plugins";
+import { headers } from "next/headers";
 import { prisma } from "./prisma";
 
 // Better Auth 服务端配置
@@ -23,3 +24,11 @@ export const auth = betterAuth({
     }),
   ],
 });
+
+// 共享的 session 获取函数，供 Server Component 和 Server Action 复用
+export async function getServerSession() {
+  const session = await auth.api.getSession({
+    headers: await headers(),
+  });
+  return session;
+}

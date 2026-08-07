@@ -3,6 +3,7 @@ import { formatPrice } from "@/lib/utils";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { AddToCart } from "@/components/shop/add-to-cart";
 
 type Props = {
   params: Promise<{ id: string }>;
@@ -91,13 +92,10 @@ export default async function ProductDetailPage({ params }: Props) {
             )}
           </div>
 
-          {/* 加购按钮（占位，第 5 步实现） */}
-          <button
-            disabled
-            className="mt-4 h-12 w-full rounded-lg bg-zinc-900 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300 cursor-pointer"
-          >
-            加入购物车（即将上线）
-          </button>
+          {/* 加购按钮 */}
+          {product.isOnSale && product.stock > 0 && (
+            <AddToCart productId={product.id} />
+          )}
         </div>
       </div>
     </div>
