@@ -2,16 +2,9 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { getServerSession } from "@/lib/auth";
+import { requireUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/lib/validations";
-
-// 获取当前登录用户 ID，未登录抛错
-async function requireUser(): Promise<string> {
-  const session = await getServerSession();
-  if (!session?.user?.id) throw new Error("请先登录");
-  return session.user.id;
-}
 
 const addToCartSchema = z.object({
   productId: z.number().int().positive(),

@@ -2,8 +2,9 @@ import Link from "next/link";
 import { getServerSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
-import { CartItemRow } from "@/components/shop/cart-item";
 import { Button } from "@/components/ui/button";
+import { CartItemRow } from "@/components/shop/cart-item";
+import { CheckoutButton } from "@/components/shop/checkout-button";
 
 export default async function CartPage() {
   const session = await getServerSession();
@@ -73,9 +74,7 @@ export default async function CartPage() {
                 {formatPrice(totalInCents)}
               </span>
             </div>
-            <Button title="下单功能即将上线" disabled>
-              去结算（即将上线）
-            </Button>
+            <CheckoutButton />
           </div>
         </>
       )}

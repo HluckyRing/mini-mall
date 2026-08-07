@@ -32,3 +32,10 @@ export async function getServerSession() {
   });
   return session;
 }
+
+// 获取当前用户 ID，未登录抛错（供 Server Action 复用）
+export async function requireUser(): Promise<string> {
+  const session = await getServerSession();
+  if (!session?.user?.id) throw new Error("请先登录");
+  return session.user.id;
+}
