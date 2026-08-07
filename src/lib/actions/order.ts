@@ -1,7 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getServerSession, requireUser } from "@/lib/auth";
+import { getServerSession, requireUser, requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { generateOrderNo } from "@/lib/utils";
 import type { ActionResult } from "@/lib/validations";
@@ -153,9 +153,9 @@ export async function cancelOrder(orderId: number): Promise<ActionResult> {
 // 发货（管理员专用，校验在调用方）
 export async function shipOrder(orderId: number): Promise<ActionResult> {
   try {
-    const session = await getServerSession();
-    const role = (session?.user as Record<string, unknown>)?.role;
-    if (role !== "ADMIN") {
+    try {
+      await requireAdmin();
+    } catch {
       return { success: false, error: "仅管理员可操作" };
     }
 

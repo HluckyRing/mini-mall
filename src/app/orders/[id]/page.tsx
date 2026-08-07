@@ -26,8 +26,12 @@ export default async function OrderDetailPage({ params }: Props) {
 
   if (!order || order.userId !== session.user.id) notFound();
 
-  // 判断当前用户是否为管理员
-  const role = (session.user as Record<string, unknown>)?.role as string;
+  // 判断当前用户是否为管理员（role 是自定义字段，需从数据库查）
+  const dbUser = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { role: true },
+  });
+  const role = dbUser?.role || "USER";
 
   return (
     <div className="mx-auto max-w-2xl px-4 py-8">

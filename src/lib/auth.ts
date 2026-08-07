@@ -39,3 +39,15 @@ export async function requireUser(): Promise<string> {
   if (!session?.user?.id) throw new Error("请先登录");
   return session.user.id;
 }
+
+// 校验管理员权限，非管理员抛错（供 admin Server Action 复用）
+export async function requireAdmin(): Promise<string> {
+  const session = await getServerSession();
+  if (!session?.user?.id) throw new Error("请先登录");
+  const dbUser = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { role: true },
+  });
+  if (dbUser?.role !== "ADMIN") throw new Error("仅管理员可操作");
+  return session.user.id;
+}
