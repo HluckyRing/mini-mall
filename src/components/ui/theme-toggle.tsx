@@ -68,10 +68,10 @@ export function ThemeToggle() {
     return () => mq.removeEventListener("change", handleSystemChange);
   }, [handleSystemChange]);
 
-  // 按当前视觉主题循环：浅 → 深 → 系统（避免死点击）
+  // 三档循环：系统 → 浅色 → 深色 → 系统
   function cycle() {
-    const isDark = shouldEnableDark(theme);
-    const next: Theme = isDark ? "system" : theme === "light" ? "dark" : "light";
+    const next: Theme =
+      theme === "system" ? "light" : theme === "light" ? "dark" : "system";
     applyTheme(next);
     setTheme(next);
   }
