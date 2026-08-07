@@ -10,7 +10,7 @@
     "db:push": "prisma db push",
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
-    "db:reset": "node -e \"require('fs').unlinkSync('prisma/dev.db')\" && pnpm db:push && pnpm db:seed"
+    "db:reset": "node -e \"require('fs').rmSync('prisma/dev.db',{force:true})\" && pnpm db:push && pnpm db:seed"
   },
   "dependencies": {
     "@prisma/client": "5.22.0",

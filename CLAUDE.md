@@ -78,14 +78,14 @@ src/
 |---|---|
 | User | id(CUID), name, email(unique), password(hashed), role(USER\|ADMIN) |
 | Category | id, name(unique), slug(unique), sort |
-| Product | id, name, price(Decimal), stock, imageUrl, categoryId(FK), isOnSale |
+| Product | id, name, priceInCents(Int), stock, imageUrl, categoryId(FK), isOnSale |
 | CartItem | id, userId(FK), productId(FK), quantity, @@unique([userId, productId]) |
-| Order | id, orderNo(unique), userId(FK), status(PENDING\|PAID\|SHIPPED\|CANCELLED), totalAmount |
-| OrderItem | id, orderId(FK), productId(FK), productName(snapshot), price(snapshot), quantity |
+| Order | id, orderNo(unique), userId(FK), status(PENDING\|PAID\|SHIPPED\|CANCELLED), totalAmountInCents(Int) |
+| OrderItem | id, orderId(FK), productId(FK), productName(snapshot), priceInCents(Int)(snapshot), quantity |
 
 ### 设计要点
 
-- **金额统一用 Decimal(10,2)**，不用 Float
+- **金额统一用 Int 存储分为单位**，避免浮点精度问题；显示时 `/100` 格式化为元
 - **OrderItem 存快照**——productName/price 下单时固化，商品后续改价不影历史订单
 - **CartItem @@unique([userId, productId])**——同一用户对同一商品只有一条记录，重复加购只更新 quantity
 
