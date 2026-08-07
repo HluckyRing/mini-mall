@@ -1,7 +1,16 @@
 @import "tailwindcss";
 
-/* 重新定义 dark 变体：同时响应系统偏好和手动 .dark 类 */
+/* 重新定义 dark 变体为 class-based（由 JS 控制 .dark 类的添加和移除） */
 @custom-variant dark (&:where(.dark, .dark *));
+
+/* 无 JS 兜底：浏览器未执行脚本时，仍跟随系统偏好切换基础颜色 */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #0a0a0a;
+    --foreground: #ededed;
+    color-scheme: dark;
+  }
+}
 
 :root {
   --background: #ffffff;

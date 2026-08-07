@@ -4,6 +4,8 @@ import { useState, useEffect, useCallback } from "react";
 
 type Theme = "system" | "light" | "dark";
 
+const VALID_THEMES: Theme[] = ["system", "light", "dark"];
+
 const labels: Record<Theme, string> = {
   system: "系统",
   light: "浅色",
@@ -17,13 +19,30 @@ function shouldEnableDark(theme: Theme): boolean {
   return window.matchMedia("(prefers-color-scheme: dark)").matches;
 }
 
+function safeStorage(
+  fn: () => void,
+  fallback?: () => void
+): void {
+  try {
+    fn();
+  } catch {
+    fallback?.();
+  }
+}
+
 function applyTheme(theme: Theme) {
-  document.documentElement.classList.toggle("dark", shouldEnableDark(theme));
-  localStorage.setItem("theme", theme);
+  safeStorage(() => {
+    document.documentElement.classList.toggle("dark", shouldEnableDark(theme));
+    localStorage.setItem("theme", theme);
+  });
 }
 
 function getStoredTheme(): Theme {
-  return (localStorage.getItem("theme") as Theme) || "system";
+  let raw: string | null = "system";
+  safeStorage(() => {
+    raw = localStorage.getItem("theme");
+  });
+  return VALID_THEMES.includes(raw as Theme) ? (raw as Theme) : "system";
 }
 
 export function ThemeToggle() {
@@ -49,9 +68,10 @@ export function ThemeToggle() {
     return () => mq.removeEventListener("change", handleSystemChange);
   }, [handleSystemChange]);
 
+  // 按当前视觉主题循环：浅 → 深 → 系统（避免死点击）
   function cycle() {
-    const next: Theme =
-      theme === "system" ? "light" : theme === "light" ? "dark" : "system";
+    const isDark = shouldEnableDark(theme);
+    const next: Theme = isDark ? "system" : theme === "light" ? "dark" : "light";
     applyTheme(next);
     setTheme(next);
   }
