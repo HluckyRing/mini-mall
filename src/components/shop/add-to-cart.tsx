@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useState, useTransition, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { addToCart } from "@/lib/actions/cart";
 import { Button } from "@/components/ui/button";
@@ -10,13 +10,22 @@ export function AddToCart({ productId }: { productId: number }) {
   const [isPending, startTransition] = useTransition();
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState("");
+  const [added, setAdded] = useState(false); // 加购成功视觉反馈
+
+  // 加购成功后 2 秒自动恢复按钮常态
+  useEffect(() => {
+    if (!added) return;
+    const timer = setTimeout(() => setAdded(false), 2000);
+    return () => clearTimeout(timer);
+  }, [added]);
 
   function handleAdd() {
     setMessage("");
     startTransition(async () => {
       const result = await addToCart(productId, quantity);
       if (result.success) {
-        setMessage("已加入购物车");
+        setAdded(true);
+        setMessage("");
         router.refresh();
       } else {
         setMessage(result.error);
@@ -44,21 +53,21 @@ export function AddToCart({ productId }: { productId: number }) {
         </button>
       </div>
 
-      {/* 加购按钮 */}
-      <Button onClick={handleAdd} disabled={isPending} className="w-full mt-2">
-        {isPending ? "添加中..." : "加入购物车"}
+      {/* 加购按钮：成功后短暂变绿显示 ✓ */}
+      <Button
+        onClick={handleAdd}
+        disabled={isPending}
+        className={`w-full mt-2 transition-colors ${
+          added
+            ? "!bg-green-600 hover:!bg-green-700 !text-white cursor-default"
+            : ""
+        }`}
+      >
+        {isPending ? "添加中..." : added ? "✓ 已加入购物车" : "加入购物车"}
       </Button>
 
       {message && (
-        <p
-          className={`text-sm text-center ${
-            message === "已加入购物车"
-              ? "text-green-600 dark:text-green-400"
-              : "text-red-500"
-          }`}
-        >
-          {message}
-        </p>
+        <p className="text-sm text-center text-red-500">{message}</p>
       )}
     </div>
   );
