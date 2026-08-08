@@ -1,8 +1,7 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useEffect } from "react";
 import { createProduct, updateProduct } from "@/lib/actions/product";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -21,13 +20,18 @@ export function ProductForm({ product, categories }: Props) {
     : (_prev: unknown, fd: FormData) => createProduct(fd);
 
   const [state, formAction, isPending] = useActionState(action, null);
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     if (state?.success) {
-      router.push("/admin/products");
-      router.refresh();
+      setSaved(true);
+      const timer = setTimeout(() => {
+        router.push("/admin/products");
+        router.refresh();
+      }, 600);
+      return () => clearTimeout(timer);
     }
-  }, [state, router]);
+  }, [state, router, isEdit]);
 
   return (
     <form action={formAction} className="flex flex-col gap-4 max-w-lg">
@@ -98,8 +102,6 @@ export function ProductForm({ product, categories }: Props) {
           ))}
         </select>
       </div>
-      {/* hidden input 确保 unchecked 时也提交 false */}
-      <input type="hidden" name="isOnSale" value="false" />
       <label className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
         <input
           type="checkbox"
@@ -110,12 +112,20 @@ export function ProductForm({ product, categories }: Props) {
         />
         上架销售
       </label>
+      {/* hidden input 确保 unchecked 时提交 false；必须放在 checkbox 之后，
+          因为 FormData.get() 取第一个值，checkbox 在前则勾选时取 "true" */}
+      <input type="hidden" name="isOnSale" value="false" />
 
       {state && !state.success && (
         <p className="text-sm text-red-500">{state.error}</p>
       )}
+      {saved && (
+        <p className="text-sm text-green-600 dark:text-green-400">
+          {isEdit ? "修改成功，即将跳转…" : "新增成功，即将跳转…"}
+        </p>
+      )}
 
-      <Button type="submit" disabled={isPending}>
+      <Button type="submit" disabled={isPending || saved}>
         {isPending ? "保存中..." : isEdit ? "保存修改" : "新增商品"}
       </Button>
     </form>
