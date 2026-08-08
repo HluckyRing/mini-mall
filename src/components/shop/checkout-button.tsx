@@ -1,33 +1,24 @@
 "use client";
 
-import { useState, useTransition } from "react";
-import { useRouter } from "next/navigation";
-import { createOrder } from "@/lib/actions/order";
-import { Button } from "@/components/ui/button";
+import { useActionState } from "react";
+import { checkout } from "@/lib/actions/order";
+import { SubmitButton } from "./submit-button";
+import type { ActionResult } from "@/lib/validations";
 
 export function CheckoutButton() {
-  const router = useRouter();
-  const [isPending, startTransition] = useTransition();
-  const [error, setError] = useState("");
-
-  function handleCheckout() {
-    setError("");
-    startTransition(async () => {
-      const result = await createOrder();
-      if (result.success && result.data) {
-        router.push(`/orders/${result.data.orderId}`);
-      } else if (!result.success) {
-        setError(result.error || "下单失败");
-      }
-    });
-  }
+  const [state, formAction, isPending] = useActionState(
+    checkout,
+    null as ActionResult | null
+  );
 
   return (
-    <div className="flex flex-col items-end gap-1">
-      <Button onClick={handleCheckout} disabled={isPending}>
-        {isPending ? "下单中..." : "去结算"}
-      </Button>
-      {error && <p className="text-sm text-red-500">{error}</p>}
-    </div>
+    <form action={formAction} className="flex flex-col items-end gap-2">
+      <SubmitButton pending={isPending}>去结算</SubmitButton>
+      {!isPending && state && !state.success && (
+        <p className="rounded-lg bg-red-50 px-3 py-1.5 text-sm text-red-600 dark:bg-red-950 dark:text-red-400">
+          {state.error || "下单失败"}
+        </p>
+      )}
+    </form>
   );
 }

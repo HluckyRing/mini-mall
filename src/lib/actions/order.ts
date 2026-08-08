@@ -1,7 +1,8 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getServerSession, requireUser, requireAdmin } from "@/lib/auth";
+import { redirect } from "next/navigation";
+import { requireUser, requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { generateOrderNo } from "@/lib/utils";
 import type { ActionResult } from "@/lib/validations";
@@ -72,8 +73,6 @@ export async function createOrder(): Promise<ActionResult<{ orderId: number }>> 
       return order;
     });
 
-    revalidatePath("/");
-    revalidatePath("/cart");
     revalidatePath("/orders");
     return { success: true, data: { orderId: result.id } };
   } catch (error) {
@@ -177,4 +176,17 @@ export async function shipOrder(orderId: number): Promise<ActionResult> {
       error instanceof Error ? error.message : "发货失败";
     return { success: false, error: message };
   }
+}
+
+// 结算入口（供 form action + useActionState 使用）：成功后服务端 redirect
+export async function checkout(
+  _prev: ActionResult | null,
+  _formData: FormData
+): Promise<ActionResult<{ orderId: number }>> {
+  const result = await createOrder();
+  if (result.success && result.data) {
+    revalidatePath("/orders");
+    redirect(`/orders/${result.data.orderId}`);
+  }
+  return result;
 }
