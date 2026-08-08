@@ -11,6 +11,11 @@ const addToCartSchema = z.object({
   quantity: z.number().int().min(1).max(999),
 });
 
+const updateQuantitySchema = z.object({
+  cartItemId: z.number().int().positive(),
+  quantity: z.number().int().min(0).max(999),
+});
+
 // 加入购物车（相同商品合并到已有记录，更新数量）
 export async function addToCart(
   productId: number,
@@ -37,6 +42,18 @@ export async function addToCart(
       return { success: false, error: "商品暂时缺货" };
     }
 
+    // 检查加购后总数量不超过库存
+    const existing = await prisma.cartItem.findUnique({
+      where: { userId_productId: { userId, productId } },
+    });
+    const newTotal = (existing?.quantity || 0) + quantity;
+    if (newTotal > product.stock) {
+      return {
+        success: false,
+        error: `库存不足（剩余 ${product.stock} 件，购物车已有 ${existing?.quantity || 0} 件）`,
+      };
+    }
+
     // upsert + increment：原子操作，避免并发时重复创建
     await prisma.cartItem.upsert({
       where: { userId_productId: { userId, productId } },
@@ -61,20 +78,34 @@ export async function updateQuantity(
   try {
     const userId = await requireUser();
 
+    // 校验输入
+    const parsed = updateQuantitySchema.safeParse({ cartItemId, quantity });
+    if (!parsed.success) {
+      return { success: false, error: "数量不正确" };
+    }
+
     // 校验归属
     const item = await prisma.cartItem.findUnique({
       where: { id: cartItemId },
+      include: { product: { select: { stock: true } } },
     });
     if (!item || item.userId !== userId) {
       return { success: false, error: "无权操作此商品" };
     }
 
-    if (quantity <= 0) {
+    if (parsed.data.quantity === 0) {
       await prisma.cartItem.delete({ where: { id: cartItemId } });
     } else {
+      // 数量不超过库存上限
+      if (parsed.data.quantity > item.product.stock) {
+        return {
+          success: false,
+          error: `库存不足（剩余 ${item.product.stock} 件）`,
+        };
+      }
       await prisma.cartItem.update({
         where: { id: cartItemId },
-        data: { quantity },
+        data: { quantity: parsed.data.quantity },
       });
     }
 
