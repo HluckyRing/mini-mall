@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useSession, signOut } from "@/lib/auth-client";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ui/theme-toggle";
@@ -8,6 +9,7 @@ import { ThemeToggle } from "@/components/ui/theme-toggle";
 type ServerUser = { name: string; email: string; isAdmin: boolean } | null;
 
 export function Header({ serverUser }: { serverUser?: ServerUser }) {
+  const router = useRouter();
   const { data: session, isPending } = useSession();
   // SSR 时用 serverUser 避免"加载中"闪烁，hydration 后用客户端 session
   const hasServerUser = !!serverUser;
@@ -66,7 +68,10 @@ export function Header({ serverUser }: { serverUser?: ServerUser }) {
               <Button
                 variant="outline"
                 size="sm"
-                onClick={() => signOut()}
+                onClick={async () => {
+                  await signOut();
+                  router.refresh();
+                }}
               >
                 退出
               </Button>
