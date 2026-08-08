@@ -1,26 +1,28 @@
 "use client";
 
-import { useActionState } from "react";
-import { useRouter } from "next/navigation";
-import { useEffect } from "react";
+"use client";
+
+import { useActionState, useEffect, useState } from "react";
 import { createCategory, updateCategory } from "@/lib/actions/category";
 import { Button } from "@/components/ui/button";
 import type { Category } from "@prisma/client";
 
 export function CategoryForm({ category }: { category?: Category }) {
-  const router = useRouter();
   const isEdit = !!category;
   const action = isEdit
     ? (_prev: unknown, fd: FormData) => updateCategory(category!.id, fd)
     : (_prev: unknown, fd: FormData) => createCategory(fd);
 
   const [state, formAction, isPending] = useActionState(action, null);
+  const [saved, setSaved] = useState(false);
 
   useEffect(() => {
     if (state?.success) {
-      router.refresh();
+      setSaved(true);
+      const timer = setTimeout(() => setSaved(false), 1500);
+      return () => clearTimeout(timer);
     }
-  }, [state, router]);
+  }, [state]);
 
   return (
     <form action={formAction} className="flex flex-wrap items-end gap-2">
@@ -58,8 +60,8 @@ export function CategoryForm({ category }: { category?: Category }) {
           className="h-9 w-16 rounded-lg border border-zinc-300 bg-white px-2 text-sm text-zinc-900 focus:outline-none focus:ring-2 focus:ring-zinc-500 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-100"
         />
       </div>
-      <Button type="submit" disabled={isPending} size="sm">
-        {isPending ? "保存中..." : isEdit ? "更新" : "新增"}
+      <Button type="submit" disabled={isPending || saved} size="sm">
+        {isPending ? "保存中..." : saved ? "已保存 ✓" : isEdit ? "更新" : "新增"}
       </Button>
       {state && !state.success && (
         <span className="text-xs text-red-500">{state.error}</span>
