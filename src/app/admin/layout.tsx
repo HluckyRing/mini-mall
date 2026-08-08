@@ -2,7 +2,7 @@ import { redirect } from "next/navigation";
 import { getServerSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { AdminSidebar } from "@/components/admin/admin-sidebar";
-import Link from "next/link";
+import { Header } from "@/components/shop/header";
 
 export default async function AdminLayout({
   children,
@@ -26,20 +26,20 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-4rem)]">
-      <AdminSidebar />
-      <main className="flex-1 p-6 overflow-auto">
-        {/* 顶部栏 */}
-        <div className="mb-6 flex items-center justify-between">
-          <Link
-            href="/"
-            className="text-sm text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
-          >
-            ← 返回前台
-          </Link>
-        </div>
-        {children}
-      </main>
+    <div className="flex min-h-screen flex-col">
+      <Header
+        serverUser={{
+          name: session.user.name,
+          email: session.user.email,
+          isAdmin: true,
+        }}
+      />
+      <div className="flex flex-1">
+        <AdminSidebar />
+        <main className="flex-1 p-6 overflow-auto">
+          {children}
+        </main>
+      </div>
     </div>
   );
 }

@@ -5,7 +5,7 @@ export default async function AdminDashboardPage() {
     await Promise.all([
       prisma.product.count(),
       prisma.order.count(),
-      prisma.user.count(),
+      prisma.user.count({ where: { role: "USER" } }),
       prisma.order.count({
         where: {
           createdAt: {
@@ -25,7 +25,7 @@ export default async function AdminDashboardPage() {
   return (
     <div>
       <h1 className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
-        Dashboard
+        总览
       </h1>
       <div className="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
         {stats.map((s) => (
