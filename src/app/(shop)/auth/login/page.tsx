@@ -61,10 +61,10 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="mt-8 flex flex-col gap-4">
           <Input
-            id="username"
-            type="text"
-            label="邮箱/用户名"
-            placeholder="请输入邮箱或用户名"
+            id="email"
+            type="email"
+            label="邮箱"
+            placeholder="请输入邮箱"
             value={username}
             onChange={(e) => setUsername(e.target.value)}
             required
