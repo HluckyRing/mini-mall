@@ -1,5 +1,5 @@
 import Link from "next/link";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import { formatPrice } from "@/lib/utils";
 import type { Product, Category } from "@prisma/client";
 
@@ -13,19 +13,13 @@ export function ProductCard({ product }: { product: ProductWithCategory }) {
     >
       {/* 商品图片 */}
       <div className="relative aspect-square bg-zinc-100 dark:bg-zinc-800">
-        {product.imageUrl ? (
-          <Image
-            src={product.imageUrl}
-            alt={product.name}
-            fill
-            className="object-cover"
-            sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
-          />
-        ) : (
-          <span className="absolute inset-0 flex items-center justify-center text-4xl text-zinc-300 dark:text-zinc-600 select-none">
-            🛍️
-          </span>
-        )}
+        <SafeImage
+          src={product.imageUrl}
+          alt={product.name}
+          fill
+          className="object-cover"
+          sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+        />
         {!product.isOnSale && (
           <span className="absolute top-2 left-2 rounded bg-zinc-900/70 px-2 py-0.5 text-xs text-white">
             已下架

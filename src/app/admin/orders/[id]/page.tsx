@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import { prisma } from "@/lib/prisma";
 import { formatPrice, orderStatusMap } from "@/lib/utils";
 import { OrderActions } from "@/components/shop/order-actions";
@@ -66,19 +66,13 @@ export default async function AdminOrderDetailPage({ params }: Props) {
             className="flex items-center gap-4 py-4 border-b border-zinc-200 dark:border-zinc-700"
           >
             <div className="relative h-16 w-16 shrink-0 rounded-lg bg-zinc-100 overflow-hidden dark:bg-zinc-800">
-              {item.product.imageUrl ? (
-                <Image
-                  src={item.product.imageUrl}
-                  alt={item.productName}
-                  fill
-                  className="object-cover"
-                  sizes="64px"
-                />
-              ) : (
-                <span className="absolute inset-0 flex items-center justify-center text-xl text-zinc-300 dark:text-zinc-600 select-none">
-                  🛍️
-                </span>
-              )}
+              <SafeImage
+                src={item.product.imageUrl}
+                alt={item.productName}
+                fill
+                className="object-cover"
+                sizes="64px"
+              />
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-medium text-zinc-900 dark:text-zinc-50">

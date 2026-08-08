@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { formatPrice } from "@/lib/utils";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { AddToCart } from "@/components/shop/add-to-cart";
@@ -44,20 +44,14 @@ export default async function ProductDetailPage({ params }: Props) {
       <div className="grid gap-8 md:grid-cols-2">
         {/* 左侧大图 */}
         <div className="relative aspect-square overflow-hidden rounded-xl bg-zinc-100 dark:bg-zinc-800">
-          {product.imageUrl ? (
-            <Image
-              src={product.imageUrl}
-              alt={product.name}
-              fill
-              className="object-cover"
-              sizes="(max-width: 768px) 100vw, 50vw"
-              priority
-            />
-          ) : (
-            <span className="absolute inset-0 flex items-center justify-center text-6xl text-zinc-300 dark:text-zinc-600 select-none">
-              🛍️
-            </span>
-          )}
+          <SafeImage
+            src={product.imageUrl}
+            alt={product.name}
+            fill
+            className="object-cover"
+            sizes="(max-width: 768px) 100vw, 50vw"
+            priority
+          />
         </div>
 
         {/* 右侧信息 */}

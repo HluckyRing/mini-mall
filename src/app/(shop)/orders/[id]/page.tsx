@@ -1,6 +1,6 @@
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import { getServerSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatPrice, orderStatusMap } from "@/lib/utils";
@@ -68,19 +68,13 @@ export default async function OrderDetailPage({ params }: Props) {
           >
             {/* 缩略图 */}
             <div className="relative h-16 w-16 shrink-0 rounded-lg bg-zinc-100 overflow-hidden dark:bg-zinc-800">
-              {item.product.imageUrl ? (
-                <Image
-                  src={item.product.imageUrl}
-                  alt={item.productName}
-                  fill
-                  className="object-cover"
-                  sizes="64px"
-                />
-              ) : (
-                <span className="absolute inset-0 flex items-center justify-center text-xl text-zinc-300 dark:text-zinc-600 select-none">
-                  🛍️
-                </span>
-              )}
+              <SafeImage
+                src={item.product.imageUrl}
+                alt={item.productName}
+                fill
+                className="object-cover"
+                sizes="64px"
+              />
             </div>
 
             {/* 商品信息 */}

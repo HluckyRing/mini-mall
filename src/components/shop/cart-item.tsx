@@ -2,7 +2,7 @@
 
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Image from "next/image";
+import { SafeImage } from "@/components/ui/safe-image";
 import Link from "next/link";
 import { updateQuantity, removeItem } from "@/lib/actions/cart";
 import { formatPrice } from "@/lib/utils";
@@ -38,19 +38,13 @@ export function CartItemRow({ item }: { item: CartItemWithProduct }) {
       {/* 缩略图 */}
       <Link href={`/products/${item.product.id}`} className="shrink-0">
         <div className="relative h-20 w-20 rounded-lg bg-zinc-100 overflow-hidden dark:bg-zinc-800">
-          {item.product.imageUrl ? (
-            <Image
-              src={item.product.imageUrl}
-              alt={item.product.name}
-              fill
-              className="object-cover"
-              sizes="80px"
-            />
-          ) : (
-            <span className="absolute inset-0 flex items-center justify-center text-2xl text-zinc-300 dark:text-zinc-600 select-none">
-              🛍️
-            </span>
-          )}
+          <SafeImage
+            src={item.product.imageUrl}
+            alt={item.product.name}
+            fill
+            className="object-cover"
+            sizes="80px"
+          />
         </div>
       </Link>
 
