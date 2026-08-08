@@ -149,7 +149,7 @@ export async function cancelOrder(orderId: number): Promise<ActionResult> {
   }
 }
 
-// 发货（管理员专用，校验在调用方）
+// 发货（管理员专用）
 export async function shipOrder(orderId: number): Promise<ActionResult> {
   try {
     try {

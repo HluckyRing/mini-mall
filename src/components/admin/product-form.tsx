@@ -27,7 +27,6 @@ export function ProductForm({ product, categories }: Props) {
       setSaved(true);
       const timer = setTimeout(() => {
         router.push("/admin/products");
-        router.refresh();
       }, 600);
       return () => clearTimeout(timer);
     }
