@@ -21,10 +21,10 @@ export function Header({ serverUser }: { serverUser?: ServerUser }) {
   return (
     <header className="sticky top-0 z-50 border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-950">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
-        {/* Logo */}
-        <Link href="/" className="text-xl font-bold text-zinc-900 dark:text-zinc-50">
+        {/* Logo：纯文字，点击"首页"导航回首页 */}
+        <span className="text-xl font-bold text-zinc-900 dark:text-zinc-50">
           Mini Mall
-        </Link>
+        </span>
 
         {/* 导航链接 */}
         <nav className="flex items-center gap-4">
@@ -33,6 +33,12 @@ export function Header({ serverUser }: { serverUser?: ServerUser }) {
             <span className="text-sm text-zinc-400">加载中...</span>
           ) : isLoggedIn ? (
             <>
+              <Link
+                href="/"
+                className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+              >
+                首页
+              </Link>
               {isAdmin ? (
                 // 管理员：仅显示标识文字，不显示购物车和订单
                 <span className="text-sm font-medium text-amber-600 dark:text-amber-400">
@@ -67,6 +73,12 @@ export function Header({ serverUser }: { serverUser?: ServerUser }) {
             </>
           ) : (
             <>
+              <Link
+                href="/"
+                className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+              >
+                首页
+              </Link>
               <Link
                 href="/auth/login"
                 className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
