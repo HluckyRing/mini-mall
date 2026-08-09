@@ -39,7 +39,7 @@ export async function addToCart(
       return { success: false, error: "商品已下架" };
     }
     if (product.stock === 0) {
-      return { success: false, error: "商品暂时缺货" };
+      return { success: false, error: "商品暂时缺货" }; // 快速失败，事务内也会兜底
     }
 
     // 事务内完成库存检查 + 写入，防止并发超卖
