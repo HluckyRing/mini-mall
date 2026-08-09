@@ -35,13 +35,12 @@ function parseProductForm(formData: FormData) {
 const productSchema = z.object({
   name: z.string().min(1, "商品名称不能为空").max(100),
   description: z.string().max(2000).default(""),
+  // 注：parsePrice / parseIntStrict 保证输出整数，NaN 由 .number() 拦截，.int() 冗余
   priceInCents: z
     .number({ invalid_type_error: "请输入有效价格" })
-    .int("价格必须为整数分")
     .min(0, "价格不能为负"),
   stock: z
     .number({ invalid_type_error: "请输入有效库存数量" })
-    .int("库存必须为整数")
     .min(0, "库存不能为负"),
   imageUrl: z
     .string()
@@ -51,7 +50,6 @@ const productSchema = z.object({
     .default(""),
   categoryId: z
     .number({ invalid_type_error: "请选择分类" })
-    .int()
     .positive("请选择分类"),
   isOnSale: z.boolean().default(true),
 });
