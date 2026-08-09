@@ -6,19 +6,28 @@ import { prisma } from "@/lib/prisma";
 import type { ActionResult } from "@/lib/validations";
 import { z } from "zod";
 
+// 严格解析：拒绝尾随垃圾字符（如 "12abc"、"5.5" 解析为整数时）
+function parsePrice(str: string): number {
+  const trimmed = (str ?? "").trim();
+  if (!trimmed || !/^\d+(\.\d{1,2})?$/.test(trimmed)) return NaN;
+  return Math.round(parseFloat(trimmed) * 100);
+}
+
+function parseIntStrict(str: string): number {
+  const trimmed = (str ?? "").trim();
+  if (!trimmed || !/^\d+$/.test(trimmed)) return NaN;
+  return parseInt(trimmed, 10);
+}
+
 // 从 FormData 解析商品字段（价格元→分转换），create/update 共用
 function parseProductForm(formData: FormData) {
-  const price = parseFloat(formData.get("price") as string);
-  const stock = parseInt(formData.get("stock") as string, 10);
-  const categoryId = parseInt(formData.get("categoryId") as string, 10);
-
   return {
     name: formData.get("name"),
     description: formData.get("description") || "",
-    priceInCents: isNaN(price) ? NaN : Math.round(price * 100),
-    stock: isNaN(stock) ? NaN : stock,
+    priceInCents: parsePrice(formData.get("price") as string),
+    stock: parseIntStrict(formData.get("stock") as string),
     imageUrl: formData.get("imageUrl") || "",
-    categoryId: isNaN(categoryId) ? NaN : categoryId,
+    categoryId: parseIntStrict(formData.get("categoryId") as string),
     isOnSale: formData.get("isOnSale") === "true",
   };
 }
