@@ -62,9 +62,12 @@ export function Header({ serverUser }: { serverUser?: ServerUser }) {
                   </Link>
                 </>
               )}
-              <span className="text-sm text-zinc-400">
+              <Link
+                href="/profile"
+                className="text-sm text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-50"
+              >
                 {effectiveUser.name || effectiveUser.email}
-              </span>
+              </Link>
               <Button
                 variant="outline"
                 size="sm"
