@@ -34,7 +34,12 @@ const productSchema = z.object({
     .number({ invalid_type_error: "请输入有效库存数量" })
     .int("库存必须为整数")
     .min(0, "库存不能为负"),
-  imageUrl: z.string().max(500).default(""),
+  imageUrl: z
+    .string()
+    .url("请输入有效的图片链接")
+    .max(500)
+    .or(z.literal(""))
+    .default(""),
   categoryId: z
     .number({ invalid_type_error: "请选择分类" })
     .int()
