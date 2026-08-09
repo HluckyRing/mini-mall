@@ -1,7 +1,5 @@
 "use client";
 
-"use client";
-
 import { useActionState, useEffect, useState } from "react";
 import { createCategory, updateCategory } from "@/lib/actions/category";
 import { Button } from "@/components/ui/button";
@@ -21,6 +19,9 @@ export function CategoryForm({ category }: { category?: Category }) {
       setSaved(true);
       const timer = setTimeout(() => setSaved(false), 1500);
       return () => clearTimeout(timer);
+    } else if (state && !state.success) {
+      // 失败时立即清除 saved 状态，防止按钮永久卡在"已保存 ✓"
+      setSaved(false);
     }
   }, [state]);
 
