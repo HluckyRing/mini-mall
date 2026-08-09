@@ -8,12 +8,12 @@ import type { ActionResult } from "@/lib/validations";
 
 const addToCartSchema = z.object({
   productId: z.number().int().positive(),
-  quantity: z.number().int().min(1).max(999),
+  quantity: z.number().int().min(1), // 上限由库存检查接管
 });
 
 const updateQuantitySchema = z.object({
   cartItemId: z.number().int().positive(),
-  quantity: z.number().int().min(0).max(999),
+  quantity: z.number().int().min(0), // 上限由库存检查接管
 });
 
 // 加入购物车（相同商品合并到已有记录，更新数量）
