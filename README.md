@@ -5,11 +5,11 @@
 ## 功能
 
 - **商品浏览**：列表、详情、搜索、分类筛选、分页
-- **用户认证**：注册、登录、登出（Better Auth）
-- **购物车**：加购、数量调整、删除
-- **下单**：创建订单（商品快照、库存扣减）、模拟支付、取消（恢复库存）
-- **后台管理**：Dashboard 统计、商品 CRUD、分类管理、订单管理、发货
-- **暗色模式**：浅色/深色/跟随系统，手动切换
+- **用户系统**：注册、登录、登出、个人信息页
+- **购物车**：加购、数量调整、删除（库存上限校验）
+- **下单**：创建订单（商品快照、库存扣减）、模拟支付、取消（恢复库存）、发货
+- **后台管理**：Dashboard 统计、商品 CRUD、分类管理、订单管理、骨架屏加载
+- **暗色模式**：浅色/深色/跟随系统三档切换
 
 ## 技术栈
 
@@ -62,19 +62,20 @@ pnpm db:reset     # 重置数据库（删库 → push → seed）
 ```
 src/
 ├── app/                  # Next.js App Router
+│   ├── (shop)/           # 前台路由组（首页/登录/注册/购物车/订单/个人/商品详情）
 │   ├── admin/            # 后台管理
-│   ├── auth/             # 登录/注册
-│   ├── cart/             # 购物车
-│   ├── orders/           # 订单
-│   └── products/         # 商品详情
+│   └── api/auth/         # Better Auth API 路由
 ├── components/
-│   ├── admin/            # 后台组件
-│   ├── shop/             # 前台业务组件
-│   └── ui/               # 通用 UI 组件
+│   ├── admin/            # 后台组件（侧边栏、表单、删除按钮）
+│   ├── shop/             # 前台业务组件（Header、商品卡片、购物车等）
+│   └── ui/               # 通用 UI 组件（按钮、输入框、分页、SafeImage 等）
 └── lib/
-    ├── actions/          # Server Actions
-    ├── auth.ts           # Better Auth 配置
-    └── utils.ts          # 工具函数
+    ├── actions/          # Server Actions（auth/cart/order/product/category）
+    ├── auth.ts           # Better Auth 服务端配置
+    ├── auth-client.ts    # Better Auth 客户端 hooks
+    ├── prisma.ts         # Prisma Client 单例
+    ├── utils.ts          # 工具函数
+    └── validations.ts    # Zod schemas
 ```
 
 ## 数据库设计
