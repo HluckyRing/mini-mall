@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 
 type SafeImageProps = {
@@ -17,6 +17,11 @@ type SafeImageProps = {
  */
 export function SafeImage({ src, alt, fill, className, sizes, priority }: SafeImageProps) {
   const [failed, setFailed] = useState(false);
+
+  // src 变化时重置失败状态，避免客户端导航复用实例时旧 src 的占位残留
+  useEffect(() => {
+    setFailed(false);
+  }, [src]);
 
   if (failed || !src) {
     return (
