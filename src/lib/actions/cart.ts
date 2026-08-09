@@ -28,7 +28,7 @@ export async function addToCart(
       return { success: false, error: "参数错误" };
     }
 
-    // 检查商品是否存在、在售、有库存
+    // 检查商品是否存在、在售、有库存（快速失败，非事务读）
     const product = await prisma.product.findUnique({
       where: { id: productId },
     });
@@ -42,23 +42,30 @@ export async function addToCart(
       return { success: false, error: "商品暂时缺货" };
     }
 
-    // 检查加购后总数量不超过库存
-    const existing = await prisma.cartItem.findUnique({
-      where: { userId_productId: { userId, productId } },
-    });
-    const newTotal = (existing?.quantity || 0) + quantity;
-    if (newTotal > product.stock) {
-      return {
-        success: false,
-        error: `库存不足（剩余 ${product.stock} 件，购物车已有 ${existing?.quantity || 0} 件）`,
-      };
-    }
+    // 事务内完成库存检查 + 写入，防止并发超卖
+    await prisma.$transaction(async (tx) => {
+      // 事务内重新读取库存，确保检查时看到最新值
+      const fresh = await tx.product.findUnique({
+        where: { id: productId },
+        select: { stock: true },
+      });
+      if (!fresh) throw new Error("商品不存在");
 
-    // upsert + increment：原子操作，避免并发时重复创建
-    await prisma.cartItem.upsert({
-      where: { userId_productId: { userId, productId } },
-      update: { quantity: { increment: quantity } },
-      create: { userId, productId, quantity },
+      const existing = await tx.cartItem.findUnique({
+        where: { userId_productId: { userId, productId } },
+      });
+      const newTotal = (existing?.quantity || 0) + quantity;
+      if (newTotal > fresh.stock) {
+        throw new Error(
+          `库存不足（剩余 ${fresh.stock} 件，购物车已有 ${existing?.quantity || 0} 件）`
+        );
+      }
+
+      await tx.cartItem.upsert({
+        where: { userId_productId: { userId, productId } },
+        update: { quantity: { increment: quantity } },
+        create: { userId, productId, quantity },
+      });
     });
 
     revalidatePath("/cart");
