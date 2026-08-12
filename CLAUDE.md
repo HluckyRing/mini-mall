@@ -138,10 +138,6 @@ type ActionResult<T = void> =
 - `/admin/*` 由 `admin/layout.tsx` 校验 role === "ADMIN"，非管理员 redirect 到登录页
 - **关键坑**：Better Auth session.user 只包含标准字段（name/email/id 等），不包含自定义字段（如 role）。鉴权需要 role 时必须从数据库单独查 `prisma.user.findUnique({ select: { role: true } })`
 
-## 实施计划
-
-完整计划见 `docs/plan.md`
-
 <!-- superpowers-zh:begin (do not edit between these markers) -->
 # Superpowers-ZH 中文增强版
 
