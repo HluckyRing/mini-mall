@@ -12,6 +12,12 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // AI 编码工具的本地配置与技能框架（不入 git，也不属于项目源码）
+    ".claude/**",
+    ".agents/**",
+    ".codex/**",
+    ".cursor/**",
+    ".dsh-memory/**",
   ]),
 ]);
 
