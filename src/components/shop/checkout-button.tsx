@@ -1,14 +1,13 @@
 "use client";
 
 import { useActionState } from "react";
-import { checkout } from "@/lib/actions/order";
+import { checkout, type CheckoutResult } from "@/lib/actions/order";
 import { SubmitButton } from "./submit-button";
-import type { ActionResult } from "@/lib/validations";
 
 export function CheckoutButton() {
   const [state, formAction, isPending] = useActionState(
     checkout,
-    null as ActionResult | null
+    null as CheckoutResult | null
   );
 
   return (

@@ -178,11 +178,14 @@ export async function shipOrder(orderId: number): Promise<ActionResult> {
   }
 }
 
+// 结算返回值类型：供 useActionState 推导初始状态，避免客户端重复声明
+export type CheckoutResult = ActionResult<{ orderId: number }>;
+
 // 结算入口（供 form action + useActionState 使用）：成功后服务端 redirect
 export async function checkout(
-  _prev: ActionResult | null,
+  _prev: CheckoutResult | null,
   _formData: FormData
-): Promise<ActionResult<{ orderId: number }>> {
+): Promise<CheckoutResult> {
   const result = await createOrder();
   if (result.success && result.data) {
     revalidatePath("/orders");
