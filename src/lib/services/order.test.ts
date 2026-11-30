@@ -105,4 +105,41 @@ describe("订单事务逻辑", () => {
       "PAID"
     );
   });
+
+  test("商品改价不影响历史订单金额，但影响其后新下的订单", async () => {
+    const user = await seedUser(db);
+    const product = await seedProduct(db, { stock: 10, priceInCents: 10000 });
+    await db.cartItem.create({
+      data: { userId: user.id, productId: product.id, quantity: 2 },
+    });
+
+    // 按旧价下单：100.00 × 2 = 200.00
+    const first = await placeOrder(db, user.id);
+
+    // 商品改价 100.00 → 250.00
+    await db.product.update({
+      where: { id: product.id },
+      data: { priceInCents: 25000 },
+    });
+
+    // 历史订单的总额与快照单价都不能被改动
+    const history = await db.order.findUniqueOrThrow({
+      where: { id: first.orderId },
+      include: { items: true },
+    });
+    assert.equal(history.totalAmountInCents, 20000);
+    assert.equal(history.items[0].priceInCents, 10000);
+
+    // 反向确认：改价确实生效了，新订单按新价 250.00 × 1
+    await db.cartItem.create({
+      data: { userId: user.id, productId: product.id, quantity: 1 },
+    });
+    const second = await placeOrder(db, user.id);
+    const fresh = await db.order.findUniqueOrThrow({
+      where: { id: second.orderId },
+      include: { items: true },
+    });
+    assert.equal(fresh.totalAmountInCents, 25000);
+    assert.equal(fresh.items[0].priceInCents, 25000);
+  });
 });
