@@ -133,6 +133,28 @@ type ActionResult<T = void> =
 - 入参用 Zod 校验，失败直接 return `{ success: false, error }`
 - admin 专用 Action 内部校验 session.role
 - Client Component 通过 `useActionState` / `startTransition` 调用
+- **业务逻辑放 `src/lib/services/`**，Action 只留 `requireUser` + 调 service + `revalidatePath` + 错误包装。服务层不 import `next/headers` / `next/cache`，因此能被 `pnpm test` 直接用临时库调用
+
+## 验证 Server Action（绕过 UI 直调）
+
+浏览器自动化点不动某些按钮时（例如 `order-actions.tsx` 里的 `window.confirm`，**原生对话框会阻塞渲染器**，导致点击/截图全部超时），可用 curl 直调 Action 端点，等价于浏览器发出的那次请求：
+
+```bash
+# 1. 取 action id ↔ 导出名映射（需先 pnpm dev 且访问过目标页面）
+node scripts/list-actions.mjs
+
+# 2. 登录存 cookie（Better Auth username 插件）
+curl -s -c jar.txt -X POST localhost:3000/api/auth/sign-in/username \
+  -H "Content-Type: application/json" -d '{"username":"test@minimall.com","password":"12345678"}'
+
+# 3. 调用：POST 到该 action 所属页面路径，body 是 JSON 数组形式的参数
+curl -s -b jar.txt -X POST localhost:3000/orders/31 \
+  -H "Next-Action: <action-id>" -H "Content-Type: text/plain;charset=UTF-8" -d "[31]"
+```
+
+- 成功与否看两处：dev server 日志出现 `└─ ƒ cancelOrder(31) in 22ms`，响应体是 RSC flight，可 grep 出 `{"success":false,"error":"..."}`
+- manifest 只包含**已编译路由**的 action，冷启动后先访问一下对应页面再取
+- 这是 dev 环境排查手段，不要写进生产代码或测试用例
 
 ## 鉴权
 
