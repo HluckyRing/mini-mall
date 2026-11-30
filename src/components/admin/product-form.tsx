@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { createProduct, updateProduct } from "@/lib/actions/product";
 import { Button } from "@/components/ui/button";
@@ -20,17 +20,18 @@ export function ProductForm({ product, categories }: Props) {
     : (_prev: unknown, fd: FormData) => createProduct(fd);
 
   const [state, formAction, isPending] = useActionState(action, null);
-  const [saved, setSaved] = useState(false);
 
+  // 成功态直接从 action 结果派生，避免用 effect 同步 setState
+  const saved = state?.success === true;
+
+  // 定时跳转属于「与外部系统同步」的合法副作用，effect 内不调用 setState
   useEffect(() => {
-    if (state?.success) {
-      setSaved(true);
-      const timer = setTimeout(() => {
-        router.push("/admin/products");
-      }, 600);
-      return () => clearTimeout(timer);
-    }
-  }, [state, router, isEdit]);
+    if (!saved) return;
+    const timer = setTimeout(() => {
+      router.push("/admin/products");
+    }, 600);
+    return () => clearTimeout(timer);
+  }, [saved, router]);
 
   return (
     <form action={formAction} className="flex flex-col gap-4 max-w-lg">

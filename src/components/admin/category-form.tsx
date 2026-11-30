@@ -12,17 +12,17 @@ export function CategoryForm({ category }: { category?: Category }) {
     : (_prev: unknown, fd: FormData) => createCategory(fd);
 
   const [state, formAction, isPending] = useActionState(action, null);
-  const [saved, setSaved] = useState(false);
+
+  // 成功提示直接从 action 结果派生，不再用 effect 同步一个 saved 状态。
+  // acknowledged 记录「这一次结果已经提示过了」，由定时器异步写入，
+  // 因此下一次提交拿到新结果时会自动重新提示。失败时 state.success 为 false，提示自然不显示。
+  const [acknowledged, setAcknowledged] = useState<typeof state>(null);
+  const saved = state?.success === true && acknowledged !== state;
 
   useEffect(() => {
-    if (state?.success) {
-      setSaved(true);
-      const timer = setTimeout(() => setSaved(false), 1500);
-      return () => clearTimeout(timer);
-    } else if (state && !state.success) {
-      // 失败时立即清除 saved 状态，防止按钮永久卡在"已保存 ✓"
-      setSaved(false);
-    }
+    if (!state?.success) return;
+    const timer = setTimeout(() => setAcknowledged(state), 1500);
+    return () => clearTimeout(timer);
   }, [state]);
 
   return (
