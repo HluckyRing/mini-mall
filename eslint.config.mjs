@@ -19,6 +19,19 @@ const eslintConfig = defineConfig([
     ".cursor/**",
     ".dsh-memory/**",
   ]),
+  // 下划线前缀表示「有意不使用」的参数（如 Server Action 的签名占位参数）
+  {
+    rules: {
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        {
+          argsIgnorePattern: "^_",
+          varsIgnorePattern: "^_",
+          caughtErrorsIgnorePattern: "^_",
+        },
+      ],
+    },
+  },
 ]);
 
 export default eslintConfig;
