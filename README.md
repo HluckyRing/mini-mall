@@ -66,6 +66,8 @@ pnpm dev
 ```bash
 pnpm dev          # 开发服务器
 pnpm build        # 生产构建
+pnpm test         # 单元/集成测试（node:test，使用临时 SQLite 库）
+pnpm lint         # ESLint
 pnpm db:push      # Schema → DB 同步
 pnpm db:seed      # 运行种子脚本
 pnpm db:studio    # Prisma Studio 数据库浏览器
@@ -85,13 +87,27 @@ src/
 │   ├── shop/             # 前台业务组件（Header、商品卡片、购物车等）
 │   └── ui/               # 通用 UI 组件（按钮、输入框、分页、SafeImage 等）
 └── lib/
-    ├── actions/          # Server Actions（auth/cart/order/product/category）
+    ├── actions/          # Server Actions（鉴权 + 缓存刷新 + 错误包装）
+    ├── services/         # 业务逻辑（不依赖 Next 上下文，可直接测试）
     ├── auth.ts           # Better Auth 服务端配置
     ├── auth-client.ts    # Better Auth 客户端 hooks
     ├── prisma.ts         # Prisma Client 单例
     ├── utils.ts          # 工具函数
     └── validations.ts    # Zod schemas
+test/
+└── db.ts                 # 测试用临时 SQLite 库脚手架
 ```
+
+## 测试
+
+业务逻辑放在 `src/lib/services/`，不依赖 `next/headers` / `next/cache`，因此可以直接用临时数据库跑：
+
+```bash
+pnpm test     # node:test + tsx，零额外依赖
+```
+
+每个用例会新建 `prisma/.test-<uuid>.db` 并自动清理，**不会碰 `prisma/dev.db`**。
+覆盖重点是事务类逻辑（下单扣库存、库存不足回滚、取消订单恢复库存）。
 
 ## 数据库设计
 
