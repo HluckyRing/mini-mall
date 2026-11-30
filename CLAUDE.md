@@ -45,6 +45,9 @@
 
 - Node.js 22 LTS（`.nvmrc`；Next.js 16 要求 ≥ 20）
 - 用 Turbopack 时偶发 TW4 arbitrary value 不生效，`dev` / `build` scripts 已加 `--webpack` 兜底
+- **环境变量**：复制 `.env.example` 为 `.env` 并填 `BETTER_AUTH_SECRET`（缺失时 `pnpm start` 直接抛 BetterAuthError、全站 500，dev 下仅警告）
+- **baseURL 坑**：`BETTER_AUTH_URL` / `NEXT_PUBLIC_BETTER_AUTH_URL` 默认写死 `http://localhost:3000`，换端口或换域名必须同步修改；后者是构建时内联，改完要重新 `build`，否则登录会静默失败（服务端连日志都没有）
+- `pnpm install` 的 `postinstall` 会自动执行 `prisma generate`，新环境无需手动生成 Prisma Client
 
 ## Next.js 16 关键约定
 

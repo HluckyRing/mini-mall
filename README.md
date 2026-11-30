@@ -28,7 +28,12 @@
 ```bash
 # 环境要求：Node.js 22 LTS + pnpm
 
-# 安装依赖
+# 配置环境变量（缺失会导致登录失败，生产模式下全站 500）
+cp .env.example .env
+# 然后编辑 .env，填入 BETTER_AUTH_SECRET：
+#   node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+
+# 安装依赖（postinstall 会自动执行 prisma generate 生成 Prisma Client）
 pnpm install
 
 # 初始化数据库 + 种子数据
@@ -38,6 +43,16 @@ pnpm db:reset
 pnpm dev
 # → http://localhost:3000
 ```
+
+### 环境变量
+
+| 变量 | 必填 | 说明 |
+|---|---|---|
+| `BETTER_AUTH_SECRET` | ✅ | 认证密钥。**生产环境缺失时 `pnpm start` 会直接抛 BetterAuthError，所有路由返回 500** |
+| `BETTER_AUTH_URL` | 建议 | 服务端 baseURL，默认 `http://localhost:3000` |
+| `NEXT_PUBLIC_BETTER_AUTH_URL` | 建议 | 客户端 baseURL，构建时内联进产物；换端口/域名后需重新 build，否则登录会静默失败 |
+
+参考 `.env.example`。真实 `.env` 已被 `.gitignore` 忽略，不要提交。
 
 ### 预置账号
 
